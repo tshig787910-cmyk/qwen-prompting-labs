@@ -1,0 +1,15 @@
+# Jupyter
+.ipynb_checkpoints/
+__pycache__/
+
+# 模型权重
+*.gguf
+*.safetensors
+*.bin
+
+# 02 首个单元生成的兼容依赖目录
+.llama-cpp-*/
+
+# 本地工具与截图中间文件
+.tools/
+.preview/
