@@ -1,11 +1,12 @@
 # Qwen 小模型提示工程实验
 
-两个可直接运行的 Jupyter Notebook，用 **Qwen2.5-0.5B-Instruct** 在 CPU 上完成两组实验：一组比较推理提示，一组比较 JSON 结构化输出。所有单元已在本地执行，输出随 Notebook 一起提交，GitHub 可以直接渲染。
+三个可直接运行的 Jupyter Notebook，用 **Qwen2.5-0.5B-Instruct** 在 CPU 上完成三组实验：一组比较推理提示，一组比较 JSON 结构化输出，还有一份教材第 6 章的完整复刻。所有单元已在本地执行，输出随 Notebook 一起提交，GitHub 可以直接渲染。
 
 | Notebook | 内核 | 内容 |
 | --- | --- | --- |
 | [01-reasoning-study.ipynb](01-reasoning-study.ipynb) | `study` | 两步提示链、三种提示同题对照、五次采样与投票 |
 | [02-json-qwen-json.ipynb](02-json-qwen-json.ipynb) | `qwen-json` | 三种 JSON 生成方式、逐层校验、四个人工反例 |
+| [第6章_提示工程_Qwen复刻.ipynb](第6章_提示工程_Qwen复刻.ipynb) | `study` | 教材第 6 章完整复刻：基础生成、采样参数、复杂提示、上下文学习、提示链、CoT、Self-Consistency、ToT、JSON 示例与语法约束 |
 
 ---
 
@@ -95,6 +96,40 @@
 
 ---
 
+## 03 · 第 6 章完整复刻
+
+**文件**：[第6章_提示工程_Qwen复刻.ipynb](第6章_提示工程_Qwen复刻.ipynb)  
+**内核**：`study`（本机实际运行；transformers 5.24.1 / CPU）  
+**模型**：`Qwen/Qwen2.5-0.5B-Instruct`；语法约束段使用同型号 FP16 GGUF
+
+这一份按教材第 6 章的顺序复刻全部代码实验，和 01/02 的“定点实验”互补：01 聚焦推理提示，02 聚焦 JSON 校验，03 把基础调用、采样参数、上下文学习、提示链、CoT、Self-Consistency、ToT 和输出校验串成一条完整流程。
+
+### 内容
+
+1. 基础调用、聊天模板、temperature/top_p 对照。
+2. 复杂提示组件与上下文学习（Gigamuru / screeg）。
+3. 提示链：产品名/口号 → 推介词。
+4. 标准提示 vs 有示例 CoT vs 零样本 CoT。
+5. Self-Consistency：15 次采样，从末行提取答案并投票。
+6. 思维树：用一次提示模拟三位专家讨论。
+7. 输出校验：零样本 JSON、单样本 JSON 模板、JSON 对象语法约束。
+
+### 结果速览
+
+- Self-Consistency：15 次采样中，11 个网球得 10 票，21 个网球得 1 票，4 次未提取；多数结果为 11（10/15）。
+- 零样本 JSON：输出带 Markdown 围栏和解释，需要额外清洗。
+- 单样本 JSON：按四个字段返回，结构明显更稳定。
+- 语法约束：`response_format={"type": "json_object"}` 的输出可被 `json.loads` 解析。
+- ToT 段是“单次调用模拟专家讨论”，不是真正的多次树搜索；小模型输出质量有限，但能看出方法形状。
+
+### 运行提示
+
+- 默认优先读取 ModelScope 缓存；可用 `QWEN_MODEL_DIR` 指向本地 Hugging Face 格式目录。
+- 语法约束段优先使用 `LLAMA_SERVER_PATH`、`E:\Qwen\runtime\llama-server.exe` 或 PATH 中的 `llama-server`；找不到时回退到 `llama-cpp-python`。
+- 03 依赖本机已有的 `llama-server` 或兼容的 `llama-cpp-python`；如果只想快速复现重点，先看 01/02。
+
+---
+
 ## Windows 兼容性说明
 
 这台机器原有的 **llama-cpp-python 0.3.38** 在初始化时触发 Windows 非法指令错误（`0xc000001d`，`STATUS_ILLEGAL_INSTRUCTION`）。实际跑通的是官方 **0.3.19 CPU wheel**。
@@ -130,6 +165,10 @@ jupyter lab
 
 打开 `02-json-qwen-json.ipynb`，选择 `qwen-json` 内核，从上到下运行。首个单元会探测并（必要时）安装兼容版 llama-cpp-python；模型单元优先读取当前目录的 `qwen2.5-0.5b-instruct-q4_k_m.gguf`，找不到时用 `huggingface_hub` 下载，也可以用 `QWEN_GGUF_PATH` 指定本地文件。
 
+### 03 · 第 6 章完整复刻
+
+打开 `第6章_提示工程_Qwen复刻.ipynb`，选择 `study` 内核，从上到下运行。基础部分只需要 transformers；最后的 JSON 语法段优先调用本机 `llama-server`，没有时回退 `llama-cpp-python`，并可用 `QWEN_GGUF_PATH` 指定 GGUF。
+
 ### 本机内核位置
 
 | 内核 | Python |
@@ -147,6 +186,7 @@ jupyter lab
 .
 ├── 01-reasoning-study.ipynb
 ├── 02-json-qwen-json.ipynb
+├── 第6章_提示工程_Qwen复刻.ipynb
 ├── README.md
 ├── .gitignore
 └── docs/
